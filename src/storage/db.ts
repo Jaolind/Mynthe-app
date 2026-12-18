@@ -89,6 +89,10 @@ export async function logSession(s: SessionLog) {
   await (await db()).put('sessions', s);
 }
 
+export async function getAllSessions(): Promise<SessionLog[]> {
+  return (await db()).getAll('sessions');
+}
+
 /** Beder browseren om ikke at slette data under pladspres (vigtigt på iOS). */
 export async function requestPersistence(): Promise<boolean | null> {
   if (!navigator.storage?.persist) return null;

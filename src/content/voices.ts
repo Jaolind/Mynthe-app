@@ -33,6 +33,8 @@ export const VOICE_LINES: VoiceLine[] = [
   knurhaar('sig-sammen', 'Sig den sammen med mig.'),
   knurhaar('spoerg-voksen', 'Nu har en voksen et spørgsmål til dig.'),
   knurhaar('lyt-igen', 'Lyt igen.'),
+  knurhaar('kompas-lyde', 'Svirrr! Kompasset peger på Pips tavle. Nu sejler vi!'),
+  knurhaar('kompas-tal', 'Svirrr! Kompasset peger på Pips ostekasse. Nu sejler vi!'),
   knurhaar('sover', 'Kaptajnen sover. Vi ses i morgen!'),
   pip('hej', 'Hej! Jeg bor i kaptajnens hat.'),
   pip('jubel', 'Hurra! Den skal på tavlen!'),
@@ -49,6 +51,9 @@ export const VOICE_LINES: VoiceLine[] = [
       : []),
   ]),
 ];
+
+/** Det, Knurhår siger, når Spørgekompasset har valgt en leg (se dagensLeg i src/engine/kompas.ts). */
+export const KOMPAS_REPLIK = { lyde: 'knurhaar-kompas-lyde', tal: 'knurhaar-kompas-tal' } as const;
 
 export const voiceById = new Map(VOICE_LINES.map((v) => [v.id, v]));
 

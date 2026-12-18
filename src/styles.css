@@ -93,13 +93,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .home-btn { top: max(16px, env(safe-area-inset-top)); left: 16px; }
 
-/* Lille og diskret, så barnet ikke tiltrækkes af den. */
+/* Diskret ikon, så barnet ikke tiltrækkes af den. Trykfladen er mindst 2 × 2 cm (--min-touch), jf. BYGGEPLAN regel 3. */
 .parent-corner {
   position: absolute;
   right: 12px;
   bottom: max(12px, env(safe-area-inset-bottom));
-  width: 56px;
-  height: 56px;
+  width: var(--min-touch);
+  height: var(--min-touch);
   border: none;
   background: transparent;
   color: var(--muted);
