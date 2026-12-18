@@ -21,6 +21,15 @@ export function onsetChoices(target: string, count: number, rng = Math.random): 
   return { answer, options: pickN([answer, ...distractors], count, rng) };
 }
 
+/**
+ * Svarmuligheder til "Hvor mange mangler?": svaret og count - 1 andre tal fra 1 til 9,
+ * i tilfældig rækkefølge. Kaster ikke.
+ */
+export function missingChoices(answer: number, count: number, rng = Math.random): number[] {
+  const others = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((x) => x !== answer);
+  return pickN([answer, ...pickN(others, count - 1, rng)], count, rng);
+}
+
 export function pickN<T>(xs: T[], n: number, rng = Math.random): T[] {
   const a = [...xs];
   for (let i = a.length - 1; i > 0; i--) {

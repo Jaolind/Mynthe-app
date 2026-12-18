@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { letterChoices, onsetChoices } from '../src/activities/choices';
+import { letterChoices, missingChoices, onsetChoices } from '../src/activities/choices';
 import { LETTERS, letterById } from '../src/content/letters';
 
 describe('svarmuligheder', () => {
@@ -30,5 +30,20 @@ describe('svarmuligheder', () => {
     const all = LETTERS.flatMap((l) => l.words.map((w) => w.id));
     expect(new Set(all).size).toBe(all.length);
     for (const l of LETTERS) for (const w of l.words) expect(w.text.startsWith(l.id)).toBe(true);
+  });
+
+  it('tal-venner: missingChoices indeholder altid svaret, count unikke tal i 1..9', () => {
+    for (let k = 1; k <= 9; k++) {
+      for (let i = 0; i < 20; i++) {
+        const c = missingChoices(k, 3);
+        expect(c).toHaveLength(3);
+        expect(new Set(c).size).toBe(3);
+        expect(c).toContain(k);
+        for (const x of c) {
+          expect(x).toBeGreaterThanOrEqual(1);
+          expect(x).toBeLessThanOrEqual(9);
+        }
+      }
+    }
   });
 });

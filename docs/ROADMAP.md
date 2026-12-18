@@ -15,7 +15,8 @@ Levende dokument. Appen bygges i **Kaptajn Knurhårs univers**, se [`KNURHAAR-KO
 | ✅ | **v0.2 Om bord på Hvorfor** | Dækket som hjemskærm, Knurhår og Pip (fra referencearkene), optager til stemmer og bogstavlyde | Klar med pladsholdere. Mangler billeder og stemmer |
 | ✅ | v0.3 Pips skrivetavle (Lyde) | "Hvilket tegn skal Pip ridse?" og "Hvad starter med …?" (forlyd), de første lyde | Klar, skal testes med Mynthe |
 | ✅ | v0.4 Skattekisten (Bogen) | Forælderen markerer læste historier. "Ret Pip" (huskesætning) og morgenspørgsmål pr. historie | Klar, skal testes med Mynthe |
-| ✅ | v0.5 Pips ostelager (Tal) | "Hvor mange ostebidder?" og "Læg i ostekassen" (10-ramme). "Hvor mange mangler?" kommer senere | Klar, skal testes med Mynthe |
+| ✅ | v0.5 Pips ostelager (Tal) | "Hvor mange ostebidder?" og "Læg i ostekassen" (10-ramme). | Klar, skal testes med Mynthe |
+| ✅ | v0.5.1 Hvor mange mangler? (Tal) | "Ostekassen har ti huller. Hvor mange mangler der?" med 10-ramme og huller, svar 1 til 9 | Klar, skal testes med Mynthe |
 | ✅ | v0.6 Spørgekompasset | Kompasset vælger dagens leg, så sessionen bliver én rolig rejse | Klar, skal testes med Mynthe |
 | | v0.7 Forældreoverblik | Mestring, papirtest-log og kolonnen "Brugt i appen" til bogens måling | |
 | | v1.0 Hele 0. klasse | Hele alfabetet (uden q/w/x/z), tal til 20, alle 12 historier fra bog 1 | |
@@ -35,7 +36,7 @@ Levende dokument. Appen bygges i **Kaptajn Knurhårs univers**, se [`KNURHAAR-KO
 | 3 | Janus | Spil 3 gange med Mynthe. Notér, hvor hun går i stå |
 | 4 | Janus | Billeder i ChatGPT, når der er tid (Drive: "05 App-billeder") |
 | 5 | Claude | Henter billederne ind og retter ud fra Mynthes test |
-| 6 | Claude | Næste: «Hvor mange mangler?» og v0.7 Forældreoverblik |
+| 6 | Claude | Næste: v0.7 Forældreoverblik |
 
 ---
 

@@ -326,7 +326,7 @@ select, input { font: inherit; min-height: 44px; padding: 0 8px; border-radius: 
   display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 12px;
   width: min(92vw, 440px); background: #b98a54; border-radius: 18px;
 }
-.ten-frame__slot { aspect-ratio: 1; border: none; border-radius: 10px; background: #8a5f33; padding: 4px; }
+.ten-frame__slot { aspect-ratio: 1; border: none; border-radius: 10px; background: #8a5f33; padding: 4px; display: flex; align-items: center; justify-content: center; }
 .ten-frame__slot--full { background: #9c6e3e; }
 .ten-frame__slot .art--placeholder { font-size: min(9vw, 40px); }
 .fill-actions { display: flex; gap: 24px; align-items: center; }

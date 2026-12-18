@@ -2,41 +2,41 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Art } from '../art/Art';
 import { audio } from '../audio/AudioEngine';
 import { say, sayAll, stopVoice } from '../audio/voice';
-import type { ItemId } from '../engine/types';
+import { TAL_CURRICULUM } from '../content/numbers';
 import { ActivityShell } from './ActivityShell';
-import { pickN } from './choices';
+import { missingChoices, pickN } from './choices';
 import { EndScreen } from './EndScreen';
 import { PipReaction } from './Feedback';
 import { useSession } from './useSession';
 
-/**
- * Pips ostelager (Tal).
- * count:n = "Hvor mange ostebidder kiggede frem?" (subitizing 1-5)
- * fill:n  = "Læg n ostebidder i ostekassen" (tælle til 10 med en 10-ramme)
- */
-const CURRICULUM: ItemId[] = [
-  'num:count:2', 'num:fill:2', 'num:count:3', 'num:fill:3', 'num:count:1', 'num:count:4', 'num:fill:4',
-  'num:count:5', 'num:fill:5', 'num:fill:6', 'num:fill:7', 'num:fill:8', 'num:fill:9', 'num:fill:10',
-];
-
 type Mood = 'idle' | 'yes' | 'oops';
 
+/**
+ * Pips ostelager (Tal). Rækkefølgen af items står i src/content/numbers.ts.
+ * count:n   = "Hvor mange ostebidder kiggede frem?" (subitizing 1-5)
+ * fill:n    = "Læg n ostebidder i ostekassen" (tælle til 10 med en 10-ramme)
+ * missing:k = "Hvor mange mangler?" (k tomme huller, 10 - k ostebidder)
+ */
 export function TalStation({ onHome }: { onHome: () => void }) {
-  const s = useSession('tal', CURRICULUM);
+  const s = useSession('tal', TAL_CURRICULUM);
   if (!s.plan) return <div className="screen" />;
   if (s.done) return <EndScreen onHome={onHome} />;
   const [, kind, n] = s.current!.split(':');
-  const finish = async (ok: boolean) => {
+  const finish = async (ok: boolean, stillHere: () => boolean) => {
     await s.record(s.current!, ok);
-    s.next();
+    // Barnet kan være gået hjem, mens svaret blev gemt. Så starter næste runde ikke under tidstågen.
+    if (stillHere()) s.next();
   };
   const props = { n: Number(n), onDone: finish, onHome, total: s.plan.length, index: s.index };
-  return kind === 'count' ? <HowManyRound key={s.index} {...props} /> : <FillRound key={s.index} {...props} />;
+  if (kind === 'count') return <HowManyRound key={s.index} {...props} />;
+  if (kind === 'missing') return <MissingRound key={s.index} {...props} />;
+  return <FillRound key={s.index} {...props} />;
 }
 
 interface RoundProps {
   n: number;
-  onDone: (firstTryCorrect: boolean) => void;
+  /** Svaret gemmes. stillHere() er falsk, hvis barnet er gået hjem, og så går runden ikke videre. */
+  onDone: (firstTryCorrect: boolean, stillHere: () => boolean) => void;
   onHome: () => void;
   total: number;
   index: number;
@@ -61,8 +61,10 @@ function HowManyRound({ n, onDone, onHome, total, index }: RoundProps) {
   const [mood, setMood] = useState<Mood>('idle');
   const [locked, setLocked] = useState(true);
   const firstTry = useRef(true);
+  const active = useRef(true); // false, når runden er forladt: så starter ingen nye replikker.
 
   const show = async () => {
+    if (!active.current) return;
     setLocked(true);
     setVisible(true);
     await say('knurhaar-hvor-mange');
@@ -72,10 +74,20 @@ function HowManyRound({ n, onDone, onHome, total, index }: RoundProps) {
   };
 
   useEffect(() => {
+    active.current = true; // Strict Mode kører effekten to gange.
     void show();
-    return () => stopVoice();
+    return () => {
+      active.current = false;
+      stopVoice();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /** Hjem: ingen nye replikker, også hvis en replik stadig spiller under tidstågen. */
+  const leave = () => {
+    active.current = false;
+    onHome();
+  };
 
   const answer = async (x: number) => {
     if (locked) return;
@@ -85,18 +97,19 @@ function HowManyRound({ n, onDone, onHome, total, index }: RoundProps) {
       setMood('yes');
       void audio.play('test-3');
       await sayAll([`tal-${n}`, 'pip-ost']);
-      onDone(firstTry.current);
+      onDone(firstTry.current, () => active.current);
     } else {
       firstTry.current = false;
       setMood('oops');
       await say('pip-ups');
+      if (!active.current) return;
       setMood('idle');
       await show();
     }
   };
 
   return (
-    <ActivityShell onHome={onHome} onRepeat={() => !locked && void show()} total={total} index={index}>
+    <ActivityShell onHome={leave} onRepeat={() => !locked && void show()} total={total} index={index}>
       <div className="cheese-field" aria-hidden>
         <div className={`cheese-field__cover ${visible ? '' : 'cheese-field__cover--on'}`}>
           <Art id="pip-kigger" />
@@ -119,18 +132,109 @@ function HowManyRound({ n, onDone, onHome, total, index }: RoundProps) {
   );
 }
 
+/**
+ * Hvor mange mangler? Ostekassen har ti huller. Ostebidderne ligger i de fyldte pladser,
+ * og barnet svarer på antallet af tomme huller. Pladserne kan ikke trykkes.
+ */
+function MissingRound({ n, onDone, onHome, total, index }: RoundProps) {
+  const options = useMemo(() => missingChoices(n, 3), [n]);
+  const [mood, setMood] = useState<Mood>('idle');
+  const [locked, setLocked] = useState(true);
+  const firstTry = useRef(true);
+  const active = useRef(true); // false, når runden er forladt: så starter ingen nye replikker.
+
+  const prompt = async () => {
+    if (!active.current) return;
+    setLocked(true);
+    await say('knurhaar-mangler');
+    setLocked(false);
+  };
+
+  useEffect(() => {
+    active.current = true; // Strict Mode kører effekten to gange.
+    void prompt();
+    return () => {
+      active.current = false;
+      stopVoice();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /** Hjem: ingen nye replikker, også hvis en replik stadig spiller under tidstågen. */
+  const leave = () => {
+    active.current = false;
+    onHome();
+  };
+
+  const answer = async (x: number) => {
+    if (locked) return;
+    setLocked(true);
+    if (x === n) {
+      setMood('yes');
+      void audio.play('test-3');
+      await sayAll([`tal-${n}`, 'pip-ost']);
+      onDone(firstTry.current, () => active.current);
+    } else {
+      firstTry.current = false;
+      setMood('oops');
+      await say('pip-ups');
+      if (!active.current) return;
+      setMood('idle');
+      await prompt();
+    }
+  };
+
+  return (
+    <ActivityShell onHome={leave} onRepeat={() => !locked && void prompt()} total={total} index={index}>
+      <div className="ten-frame" aria-hidden>
+        {Array.from({ length: 10 }, (_, i) =>
+          i < 10 - n ? (
+            <div key={i} className="ten-frame__slot ten-frame__slot--full">
+              <Art id="ostebid" />
+            </div>
+          ) : (
+            <div key={i} className="ten-frame__slot" />
+          ),
+        )}
+      </div>
+      <div className="numbers">
+        {options.map((x) => (
+          <button key={x} type="button" className="number-btn" aria-label={`${x}`} data-correct={x === n} onClick={() => void answer(x)}>
+            {x}
+          </button>
+        ))}
+      </div>
+      <PipReaction mood={mood} />
+    </ActivityShell>
+  );
+}
+
 function FillRound({ n, onDone, onHome, total, index }: RoundProps) {
   const [placed, setPlaced] = useState(0);
   const [mood, setMood] = useState<Mood>('idle');
   const [locked, setLocked] = useState(true);
   const firstTry = useRef(true);
+  const active = useRef(true); // false, når runden er forladt: så starter ingen nye replikker.
 
-  const prompt = () => sayAll(['knurhaar-laeg-i-kassen', `tal-${n}`]);
+  const prompt = async () => {
+    if (!active.current) return;
+    await sayAll(['knurhaar-laeg-i-kassen', `tal-${n}`]);
+  };
   useEffect(() => {
+    active.current = true; // Strict Mode kører effekten to gange.
     void prompt().then(() => setLocked(false));
-    return () => stopVoice();
+    return () => {
+      active.current = false;
+      stopVoice();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /** Hjem: ingen nye replikker, også hvis en replik stadig spiller under tidstågen. */
+  const leave = () => {
+    active.current = false;
+    onHome();
+  };
 
   const add = () => {
     if (locked || placed >= 10) return;
@@ -150,11 +254,12 @@ function FillRound({ n, onDone, onHome, total, index }: RoundProps) {
       setMood('yes');
       void audio.play('test-3');
       await sayAll(['pip-jubel']);
-      onDone(firstTry.current);
+      onDone(firstTry.current, () => active.current);
     } else {
       firstTry.current = false;
       setMood('oops');
       await say('pip-ups');
+      if (!active.current) return;
       await prompt();
       setMood('idle');
       setLocked(false);
@@ -162,7 +267,7 @@ function FillRound({ n, onDone, onHome, total, index }: RoundProps) {
   };
 
   return (
-    <ActivityShell onHome={onHome} onRepeat={() => !locked && void prompt()} total={total} index={index}>
+    <ActivityShell onHome={leave} onRepeat={() => !locked && void prompt()} total={total} index={index}>
       <div className="target-number" aria-label={`Læg ${n}`} data-n={n}>
         {n}
       </div>
