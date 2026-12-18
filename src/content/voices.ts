@@ -25,6 +25,7 @@ export const VOICE_LINES: VoiceLine[] = [
   knurhaar('godt-arbejde', 'Godt arbejde i dag! Nu hviler vi os lidt.'),
   knurhaar('starter-med', 'Pip har fundet nogle ting om bord. Hvilken af dem starter med'),
   knurhaar('hvilket-tegn', 'Lyt godt efter. Hvilket tegn siger'),
+  knurhaar('byg-ordet', 'Byg ordet på tavlen. Hvert bogstav siger sin lyd.'),
   knurhaar('hvor-mange', 'Hvor mange ostebidder kiggede frem?'),
   knurhaar('laeg-i-kassen', 'Læg ostebidder i Pips ostekasse. Hvor mange skal der i?'),
   knurhaar('mangler', 'Ostekassen har ti huller. Hvor mange mangler der?'),
@@ -42,6 +43,9 @@ export const VOICE_LINES: VoiceLine[] = [
   pip('ost', 'Mmm, ost!'),
   ...LETTERS.map((l) => ({ id: `lyd-${l.id}`, speaker: 'lyd' as const, text: `Lyden ${l.id}`, tts: l.ttsHint })),
   ...LETTERS.flatMap((l) => l.words.map((w) => ({ id: `ord-${w.id}`, speaker: 'ord' as const, text: w.text }))),
+  // Ord, der kun findes i "Byg ord på lertavlen" (src/content/words.ts).
+  { id: 'ord-mor', speaker: 'ord', text: 'mor' },
+  { id: 'ord-far', speaker: 'ord', text: 'far' },
   ...NUMBER_WORDS_DA.slice(1).map((t, i) => ({ id: `tal-${i + 1}`, speaker: 'tal' as const, text: t })),
   // Bogens huskesætninger: Knurhår siger den rigtigt, Pip siger den forkert (ordret fra historierne).
   ...STORIES.flatMap((st) => [

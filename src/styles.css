@@ -375,3 +375,43 @@ select, input { font: inherit; min-height: 44px; padding: 0 8px; border-radius: 
 .stories-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
 .stories-list label { display: flex; gap: 10px; align-items: flex-start; min-height: 40px; }
 .stories-list input { min-height: 24px; width: 24px; height: 24px; flex: none; }
+
+/* ---------- Byg ord på lertavlen (Lyde, v0.3.1) ---------- */
+/* Trækflader er mindst --min-touch (2 × 2 cm). touch-action: none, så fingeren ikke ruller siden. */
+.word-round { gap: 24px; }
+.word-picture { font-size: min(30vw, 120px); line-height: 1; }
+.word-slots { display: flex; gap: 12px; justify-content: center; }
+.word-slot {
+  display: flex; align-items: center; justify-content: center;
+  width: min(24vw, 112px); aspect-ratio: 1; min-width: var(--min-touch); min-height: var(--min-touch);
+  border: 4px dashed #c9a57a; border-radius: 22px; background: #f6ecd7;
+  font-size: min(20vw, 96px); font-weight: 700; color: #4a2f17;
+}
+.word-slot--filled { border: 4px solid #d9b48a; background: #fff1c9; }
+.word-tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: min(94vw, 480px); }
+.word-tile {
+  display: flex; align-items: center; justify-content: center;
+  width: var(--min-touch); height: var(--min-touch); border: none; border-radius: 22px;
+  background: #d9b48a; color: #4a2f17; font-size: min(12vw, 56px); font-weight: 700;
+  box-shadow: inset 0 -6px 0 rgba(0,0,0,0.15), 0 4px 0 rgba(0,0,0,0.1);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.word-tile--used { visibility: hidden; }
+.word-tile--lifted { opacity: 0.35; }
+.word-tile--hint { animation: word-hint 1.2s ease-in-out infinite; }
+@keyframes word-hint { 50% { box-shadow: 0 0 0 6px var(--leaf), 0 6px 0 rgba(0,0,0,0.1); } }
+@media (prefers-reduced-motion: reduce) {
+  .word-tile--hint { animation: none; box-shadow: 0 0 0 6px var(--leaf), 0 6px 0 rgba(0,0,0,0.1); }
+}
+/* Brikken, der følger fingeren. Den må ikke selv fange berøringen. */
+.word-drag {
+  position: fixed; z-index: 10; pointer-events: none;
+  transform: translate(-50%, -50%) scale(1.1); box-shadow: 0 10px 0 rgba(0,0,0,0.12);
+}
+/* Liggende telefon eller anden lav skærm: den almindelige layout er ca. 494 px høj, så bakken ligger under bunden.
+   Her krymper billedet, pladserne og mellemrummene. Brikkerne bliver ved 2 × 2 cm. */
+@media (max-height: 500px) {
+  .activity.word-round { padding-top: calc(72px + env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom)); gap: 12px; }
+  .word-picture { font-size: 48px; }
+  .word-slot { width: var(--min-touch); font-size: 56px; }
+}
