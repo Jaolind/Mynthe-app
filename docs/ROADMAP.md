@@ -19,7 +19,7 @@ Levende dokument. Appen bygges i **Kaptajn Knurhårs univers**, se [`KNURHAAR-KO
 | ✅ | v0.5.1 Hvor mange mangler? (Tal) | "Ostekassen har ti huller. Hvor mange mangler der?" med 10-ramme og huller, svar 1 til 9 | Klar, skal testes med Mynthe |
 | ✅ | v0.3.1 Byg ord på lertavlen (Lyde) | Ordrunder i Pips skrivetavle: træk bogstaverne til pladserne. Hvert bogstav siger sin lyd, når det rører feltet | Klar, skal testes med Mynthe |
 | ✅ | v0.6 Spørgekompasset | Kompasset vælger dagens leg, så sessionen bliver én rolig rejse | Klar, skal testes med Mynthe |
-| | v0.7 Forældreoverblik | Mestring, papirtest-log og kolonnen "Brugt i appen" til bogens måling | |
+| ✅ | v0.7 Forældreoverblik | Mestring pr. bogstav, tal og ord, kolonnen "Brugt i appen", papirtest-log hver 4. uge og seneste sessioner | Klar, skal testes med Mynthe |
 | | v1.0 Hele 0. klasse | Hele alfabetet (uden q/w/x/z), tal til 20, alle 12 historier fra bog 1 | |
 | | Senere | bog 2 (historie 13-24), vokalvariation, plus/minus | |
 | | Måske | PIN-lås, Capacitor/App Store, flere børn | |
@@ -37,7 +37,7 @@ Levende dokument. Appen bygges i **Kaptajn Knurhårs univers**, se [`KNURHAAR-KO
 | 3 | Janus | Spil 3 gange med Mynthe. Notér, hvor hun går i stå |
 | 4 | Janus | Billeder i ChatGPT, når der er tid (Drive: "05 App-billeder") |
 | 5 | Claude | Henter billederne ind og retter ud fra Mynthes test |
-| 6 | Claude | Næste: v0.7 Forældreoverblik |
+| 6 | Claude | Næste: v1.0 Hele 0. klasse |
 
 ---
 
@@ -53,6 +53,7 @@ Levende dokument. Appen bygges i **Kaptajn Knurhårs univers**, se [`KNURHAAR-KO
 | Alder | Mynthe er 5½. Start med forlyd, rim, første lyde og tal til 10 |
 | Måling | Papirtest hver 4. uge fra v0.2: sig lyden for 10 bogstaver |
 | Dagens leg | Spørgekompasset skifter mellem Lyde og Tal, én leg pr. dag. Bogen er ikke en leg. Er dagens leg klaret, sender kompasset ikke videre den dag |
+| Papirtest | Hver 4. uge: 10 bogstavlyde, sagt rigtigt eller forkert. "Brugt i appen" er et øjebliksbillede af progress på testdagen. |
 
 ## Bevidst IKKE på roadmappen
 Streaks, point, nedtællinger, reklamer, køb, push-beskeder, login, cloud-sync, talegenkendelse.

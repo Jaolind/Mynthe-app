@@ -415,3 +415,33 @@ select, input { font: inherit; min-height: 44px; padding: 0 8px; border-radius: 
   .word-picture { font-size: 48px; }
   .word-slot { width: var(--min-touch); font-size: 56px; }
 }
+
+/* ---------- Forældreoverblik og papirtest (v0.7) ---------- */
+/* Status er altid ikon og tekst, og farven er kun en ekstra hjælp. Ingen rød bruges i forældreområdet. */
+.card h3 { font-size: 1.05rem; margin: 20px 0 8px; }
+.paper-form .small-btn:disabled { opacity: 0.45; cursor: default; }
+.overview-table { width: 100%; border-collapse: collapse; }
+.overview-table th,
+.overview-table td { padding: 8px; text-align: left; vertical-align: middle; border-bottom: 1px solid #eee4d3; }
+.overview-table th { color: var(--muted); font-weight: 700; }
+.status { display: inline-flex; align-items: center; gap: 6px; }
+.status--mestret { color: #23661b; font-weight: 700; }
+.status--i_gang { color: #8a4b00; }
+.status--ny { color: #55516a; }
+.overview-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.overview-list li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.paper-form { display: grid; gap: 14px; margin-top: 12px; }
+.paper-field { display: grid; gap: 6px; }
+.paper-field textarea {
+  font: inherit; width: 100%; min-height: 44px; padding: 8px; resize: vertical;
+  border-radius: 8px; border: 1px solid #ddd6c8;
+}
+.paper-letter { font-size: 1.8rem; font-weight: 700; }
+.toggle {
+  min-height: 44px; min-width: 96px; padding: 0 12px; border-radius: 12px;
+  border: 2px solid #ddd6c8; background: #fffdf8;
+}
+.toggle[aria-pressed='true'] { background: #ffe2a8; border-color: var(--ink); font-weight: 700; }
+.paper-log { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.paper-log li { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid #eee4d3; }
+.paper-summary { color: var(--muted); margin: 0; font-size: 0.95rem; }

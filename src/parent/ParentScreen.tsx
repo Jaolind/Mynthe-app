@@ -6,6 +6,8 @@ import { downloadJson, exportBackup, importBackup, isBackup } from '../storage/b
 import { HomeButton } from '../ui/HomeButton';
 import { Recorder } from './Recorder';
 import { StoriesRead } from './StoriesRead';
+import { Overblik } from './Overblik';
+import { PaperTests } from './PaperTests';
 
 /**
  * Forældreområdet. I fase 0 er det primært en "lydtest" til at afgøre,
@@ -15,6 +17,9 @@ export function ParentScreen({ onHome }: { onHome: () => void }) {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [persisted, setPersisted] = useState<boolean | null>(null);
   const [log, setLog] = useState<string[]>([]);
+  // Overblik, papirtest og historier henter deres data ved mount. Nummeret skifter ved hver import,
+  // så de henter igen og ikke viser værdier fra før importen.
+  const [importNr, setImportNr] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
   useSyncExternalStore(
     (cb) => audio.subscribe(cb),
@@ -46,7 +51,17 @@ export function ParentScreen({ onHome }: { onHome: () => void }) {
 
       <section className="card">
         <h2>Historier læst for Mynthe</h2>
-        <StoriesRead />
+        <StoriesRead key={importNr} />
+      </section>
+
+      <section className="card">
+        <h2>Overblik</h2>
+        <Overblik key={importNr} />
+      </section>
+
+      <section className="card">
+        <h2>Papirtest</h2>
+        <PaperTests key={importNr} />
       </section>
 
       <section className="card">
@@ -176,9 +191,10 @@ export function ParentScreen({ onHome }: { onHome: () => void }) {
                 if (!isBackup(data)) throw new Error('Ikke en Mynthe-backup');
                 await importBackup(data);
                 setSettings(await getSettings());
+                setImportNr((n) => n + 1);
                 note('Importeret');
               } catch (err) {
-                note(`Import fejlede: ${String(err)}`);
+                note(`Import fejlede: ${err instanceof Error ? err.message : String(err)}`);
               }
               e.target.value = '';
             }}

@@ -1,5 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { ItemId, ItemProgress } from '../engine/types';
+import type { PaperTest } from '../engine/paperTest';
 import type { AudioMode } from '../audio/AudioEngine';
 
 export interface Settings {
@@ -43,12 +44,13 @@ interface MyntheDB extends DBSchema {
   settings: { key: 'settings'; value: Settings };
   recordings: { key: string; value: Recording };
   storiesRead: { key: number; value: StoryRead };
+  paperTests: { key: string; value: PaperTest };
 }
 
 let dbPromise: Promise<IDBPDatabase<MyntheDB>> | null = null;
 
 export function db() {
-  dbPromise ??= openDB<MyntheDB>('mynthe', 2, {
+  dbPromise ??= openDB<MyntheDB>('mynthe', 3, {
     upgrade(d, oldVersion) {
       if (oldVersion < 1) {
         d.createObjectStore('progress', { keyPath: 'id' });
@@ -61,6 +63,9 @@ export function db() {
         if (d.objectStoreNames.contains('recordings')) d.deleteObjectStore('recordings');
         d.createObjectStore('recordings', { keyPath: 'id' });
         d.createObjectStore('storiesRead', { keyPath: 'nr' });
+      }
+      if (oldVersion < 3 && !d.objectStoreNames.contains('paperTests')) {
+        d.createObjectStore('paperTests', { keyPath: 'id' });
       }
     },
   });
@@ -129,4 +134,17 @@ export async function setStoryRead(nr: number, read: boolean) {
   const d = await db();
   if (read) await d.put('storiesRead', { nr, readAt: Date.now() });
   else await d.delete('storiesRead', nr);
+}
+
+/** Alle papirtests. Sorteringen (nyeste først) sker i visningen. */
+export async function getPaperTests(): Promise<PaperTest[]> {
+  return (await db()).getAll('paperTests');
+}
+
+export async function savePaperTest(t: PaperTest) {
+  await (await db()).put('paperTests', t);
+}
+
+export async function deletePaperTest(id: string) {
+  await (await db()).delete('paperTests', id);
 }
